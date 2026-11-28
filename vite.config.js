@@ -2,6 +2,15 @@ import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig({
+  server: {
+    proxy: {
+      '/appwrite': {
+        target: 'https://fra.cloud.appwrite.io/v1',
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/appwrite/, '')
+      }
+    }
+  },
   build: {
     outDir: 'dist',
     minify: 'esbuild',
@@ -30,12 +39,17 @@ export default defineConfig({
       workbox: {
         // App shell (HTML/CSS/JS) precached for instant + offline loads.
         globPatterns: ['**/*.{js,css,html,svg,png}'],
+        navigateFallbackDenylist: [/^\/appwrite\//],
         // Online-first: any future Appwrite API/network call tries the network
         // first (fresh data while online) and only falls back to the last
         // cached response when the request fails (offline).
         runtimeCaching: [
           {
-            urlPattern: ({ url }) => url.hostname === 'cloud.appwrite.io' || url.hostname.endsWith('.appwrite.network'),
+            urlPattern: ({ url }) => url.pathname.startsWith('/appwrite/'),
+            handler: 'NetworkOnly'
+          },
+          {
+            urlPattern: ({ url }) => url.hostname === 'fra.cloud.appwrite.io' || url.hostname === 'cloud.appwrite.io' || url.hostname.endsWith('.appwrite.network'),
             handler: 'NetworkFirst',
             options: {
               cacheName: 'appwrite-api',

@@ -4,6 +4,12 @@
   "outputDirectory": "dist",
   "cleanUrls": true,
   "trailingSlash": false,
+  "rewrites": [
+    {
+      "source": "/appwrite/:path*",
+      "destination": "https://fra.cloud.appwrite.io/v1/:path*"
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",

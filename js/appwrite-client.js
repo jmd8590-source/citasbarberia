@@ -6,8 +6,15 @@
    ============================================= */
 import { Client, Account, TablesDB, Storage, Teams, Functions, ID, Query } from 'appwrite';
 
+// Route Appwrite API calls through our same-origin proxy (/appwrite -> fra.cloud.appwrite.io/v1)
+// configured in vercel.json and vite.config.js. This avoids iOS Safari "Load failed"
+// CORS/ITP errors on preview URLs, custom domains, and local Wi-Fi testing.
+const ENDPOINT = (typeof window !== 'undefined' && window.location && window.location.protocol.startsWith('http'))
+    ? `${window.location.origin}/appwrite`
+    : 'https://fra.cloud.appwrite.io/v1';
+
 const client = new Client()
-    .setEndpoint('https://fra.cloud.appwrite.io/v1')
+    .setEndpoint(ENDPOINT)
     .setProject('barberclub');
 
 export const account = new Account(client);
