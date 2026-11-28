@@ -87,6 +87,7 @@ const en = {
     'Tu nombre': 'Your name',
     'El formato del email no es válido': 'Invalid email format',
     'Credenciales incorrectas': 'Incorrect credentials',
+    'No se pudo cargar tu perfil. Inténtalo de nuevo.': 'Could not load your profile. Please try again.',
     'Introduce un nombre válido': 'Enter a valid name',
     'El formato del teléfono no es válido': 'Invalid phone format',
     'La contraseña debe tener al menos 6 caracteres': 'Password must be at least 6 characters',

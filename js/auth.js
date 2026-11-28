@@ -36,7 +36,7 @@ export const Auth = (() => {
                         <div class="form-group">
                             <label class="form-label" for="loginEmail">${t('Email')}</label>
                             <div class="form-input-icon">
-                                <input type="email" id="loginEmail" class="form-input" placeholder="${t('tu@email.com')}" autocomplete="email" required>
+                                <input type="email" id="loginEmail" class="form-input" placeholder="${t('tu@email.com')}" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" required>
                                 <i data-lucide="mail"></i>
                             </div>
                         </div>
@@ -104,7 +104,7 @@ export const Auth = (() => {
                         <div class="form-group">
                             <label class="form-label" for="registerEmail">${t('Email')}</label>
                             <div class="form-input-icon">
-                                <input type="email" id="registerEmail" class="form-input" placeholder="${t('tu@email.com')}" autocomplete="email" required>
+                                <input type="email" id="registerEmail" class="form-input" placeholder="${t('tu@email.com')}" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" required>
                                 <i data-lucide="mail"></i>
                             </div>
                         </div>
@@ -146,9 +146,13 @@ export const Auth = (() => {
     }
 
     // ── Handle Login ──
+    let _isAuthenticating = false;
+
     async function handleLogin(e) {
         e.preventDefault();
-        const emailInput = document.getElementById('loginEmail').value.trim();
+        if (_isAuthenticating) return;
+
+        const emailInput = document.getElementById('loginEmail').value.trim().toLowerCase();
         const passwordInput = document.getElementById('loginPassword').value;
 
         if (!Security.validateEmail(emailInput)) {
@@ -211,17 +215,40 @@ export const Auth = (() => {
 
     // ── Internal: real Appwrite email/password session ──
     async function _authenticate(email, password) {
+        if (_isAuthenticating) return;
+        _isAuthenticating = true;
+        const submitBtn = document.querySelector('#loginForm button[type="submit"]');
+        if (submitBtn) submitBtn.disabled = true;
+
         try {
-            await account.createEmailPasswordSession({ email, password });
+            try {
+                await account.createEmailPasswordSession({ email, password });
+            } catch (sessionErr) {
+                // If a stale session is already active (common on mobile after a
+                // failed restore or switching accounts), clear it and retry once.
+                if (sessionErr instanceof AppwriteException && sessionErr.type === 'user_session_already_exists') {
+                    await account.deleteSession({ sessionId: 'current' }).catch(() => {});
+                    await account.createEmailPasswordSession({ email, password });
+                } else {
+                    throw sessionErr;
+                }
+            }
+
             await Storage.restoreSession();
             const user = Storage.Session.getCurrentUser();
+            if (!user) {
+                throw new Error(t('No se pudo cargar tu perfil. Inténtalo de nuevo.'));
+            }
             _afterLogin(user);
         } catch (err) {
-            if (err instanceof AppwriteException && (err.code === 401 || err.type === 'user_invalid_credentials')) {
+            if (err instanceof AppwriteException && err.type === 'user_invalid_credentials') {
                 App.showToast('error', t('Error'), t('Credenciales incorrectas'));
             } else {
                 App.showToast('error', t('Error'), err.message || t('Credenciales incorrectas'));
             }
+        } finally {
+            _isAuthenticating = false;
+            if (submitBtn) submitBtn.disabled = false;
         }
     }
 
