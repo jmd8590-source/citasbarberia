@@ -1,0 +1,42 @@
+name: Appwrite Keep-Alive
+
+on:
+  schedule:
+    # Runs every 3 days at 09:00 UTC to prevent Appwrite Cloud free-tier auto-pause
+    - cron: '0 9 */3 * *'
+  workflow_dispatch:
+
+jobs:
+  ping-appwrite:
+    name: Ping Appwrite Project
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Appwrite API (locale + project activity)
+        run: |
+          set -e
+          ENDPOINT="https://fra.cloud.appwrite.io/v1"
+          PROJECT="barberclub"
+
+          echo "Pinging Appwrite locale endpoint..."
+          LOCALE_STATUS=$(curl -s -o /dev/null -w "%{http_code}" \
+            -H "X-Appwrite-Project: ${PROJECT}" \
+            "${ENDPOINT}/locale")
+          echo "Locale HTTP status: ${LOCALE_STATUS}"
+
+          echo "Pinging Appwrite TablesDB (services) to keep database active..."
+          DB_STATUS=$(curl -s -o /dev/null -w "%{http_code}" \
+            -H "X-Appwrite-Project: ${PROJECT}" \
+            "${ENDPOINT}/tablesdb/main/tables/services/rows")
+          echo "TablesDB HTTP status: ${DB_STATUS}"
+
+          # Accept 200 (public read) or 401 (authenticated-only table — still registers project activity)
+          if [ "${LOCALE_STATUS}" -ne 200 ]; then
+            echo "Unexpected locale status: ${LOCALE_STATUS}"
+            exit 1
+          fi
+          if [ "${DB_STATUS}" -ne 200 ] && [ "${DB_STATUS}" -ne 401 ]; then
+            echo "Unexpected TablesDB status: ${DB_STATUS}"
+            exit 1
+          fi
+
+          echo "Appwrite project '${PROJECT}' is awake and responsive."
