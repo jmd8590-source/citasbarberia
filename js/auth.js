@@ -253,7 +253,12 @@ export const Auth = (() => {
     }
 
     function _afterLogin(user) {
-        App.showToast('success', t('¡Hola!'), t('Bienvenido, {name}', { name: Security.escapeHTML(user.name.split(' ')[0]) }));
+        const displayName = App.getDisplayName(user);
+        const firstName = Security.escapeHTML(displayName.split(' ')[0]);
+        const welcomeKey = (App.getCatalogMode() === 'women' && displayName !== user.name)
+            ? 'Bienvenida, {name}'
+            : 'Bienvenido, {name}';
+        App.showToast('success', t('¡Hola!'), t(welcomeKey, { name: firstName }));
         App.navigate(user.role === 'admin' ? 'dashboard' : 'home');
     }
 

@@ -146,6 +146,7 @@ export const App = (() => {
         const user = Storage.Session.getCurrentUser();
         const isAdmin = Storage.Session.isAdmin();
         const nav = isAdmin ? _adminNav() : _clientNav();
+        const displayName = getDisplayName(user);
 
         return `
         <a href="#main-content" class="skip-link">${t('Saltar al contenido')}</a>
@@ -168,10 +169,10 @@ export const App = (() => {
                 <div class="sidebar-footer">
                     <div class="sidebar-user" onclick="App.toggleUserMenu()">
                         <div class="sidebar-user-avatar">
-                            ${user.avatar ? `<img src="${user.avatar}" alt="">` : _getInitials(user.name)}
+                            ${user.avatar ? `<img src="${Security.escapeHTML(user.avatar)}" alt="">` : _getInitials(displayName)}
                         </div>
                         <div class="sidebar-user-info">
-                            <div class="sidebar-user-name">${Security.escapeHTML(user.name)}</div>
+                            <div class="sidebar-user-name">${Security.escapeHTML(displayName)}</div>
                             <div class="sidebar-user-role">${isAdmin ? (Storage.Session.isOwner() ? t('Propietario') : t('Administrador')) : t('Cliente')}</div>
                         </div>
                         <i data-lucide="log-out" style="width:18px; height:18px; color: var(--text-muted); cursor: pointer;" onclick="event.stopPropagation(); Auth.logout();" role="button" aria-label="${t('Salir')}" tabindex="0"></i>
@@ -205,10 +206,10 @@ export const App = (() => {
                             <i data-lucide="${getTheme() === 'dark' ? 'sun' : 'moon'}"></i>
                         </button>
                         <span class="text-secondary hide-mobile" style="font-size: var(--fs-sm);">
-                            ${t('Hola, {name}', { name: Security.escapeHTML(user.name.split(' ')[0]) })}
+                            ${t('Hola, {name}', { name: Security.escapeHTML(displayName.split(' ')[0]) })}
                         </span>
                         <div class="avatar avatar-sm" style="cursor: pointer;" onclick="${isAdmin ? '' : "App.navigate('profile')" }">
-                            ${user.avatar ? `<img src="${Security.escapeHTML(user.avatar)}" alt="">` : _getInitials(user.name)}
+                            ${user.avatar ? `<img src="${Security.escapeHTML(user.avatar)}" alt="">` : _getInitials(displayName)}
                         </div>
                     </div>
                 </header>
@@ -323,11 +324,14 @@ export const App = (() => {
             `;
         }
 
+        const displayName = getDisplayName(user);
+        const isWomenDemo = getCatalogMode() === 'women' && _isDemoFemaleName(user);
+
         return `
         <div>
             <!-- Hero -->
             <div class="home-hero animate-fade-in-up">
-                <p class="home-greeting">${t('Bienvenido')}, <strong>${Security.escapeHTML(user.name.split(' ')[0])}</strong></p>
+                <p class="home-greeting">${isWomenDemo ? t('Bienvenida') : t('Bienvenido')}, <strong>${Security.escapeHTML(displayName.split(' ')[0])}</strong></p>
                 <h1>${Security.escapeHTML(settings.shopName || 'BarberClub')}</h1>
                 <p>${settings.description ? Security.escapeHTML(t(settings.description)) : t('Tu barbería de confianza')}</p>
                 <button class="btn btn-primary btn-xl" onclick="App.navigate('booking')">
@@ -621,6 +625,25 @@ export const App = (() => {
         return localStorage.getItem('bb_catalog_mode') || 'men';
     }
 
+    // Demo client persona adapts its displayed name when toggling Caballeros ↔ Señoras
+    const DEMO_FEMALE_NAMES = {
+        'alex@email.com': 'Alejandra García',
+        'jmd8590@gmail.com': 'Lucía Martínez'
+    };
+
+    function _isDemoFemaleName(user) {
+        if (!user || !user.email) return false;
+        return Object.prototype.hasOwnProperty.call(DEMO_FEMALE_NAMES, user.email.toLowerCase());
+    }
+
+    function getDisplayName(user) {
+        if (!user) return '';
+        if (getCatalogMode() === 'women' && _isDemoFemaleName(user)) {
+            return DEMO_FEMALE_NAMES[user.email.toLowerCase()];
+        }
+        return user.name || '';
+    }
+
     function toggleCatalogMode() {
         const next = getCatalogMode() === 'men' ? 'women' : 'men';
         localStorage.setItem('bb_catalog_mode', next);
@@ -661,6 +684,7 @@ export const App = (() => {
         applyTheme,
         toggleTheme,
         getCatalogMode,
+        getDisplayName,
         toggleCatalogMode,
         getLang,
         toggleLang,

@@ -97,6 +97,7 @@ const en = {
     'Tu cuenta ha sido creada correctamente': 'Your account has been created successfully',
     '¡Hola!': 'Hello!',
     'Bienvenido, {name}': 'Welcome, {name}',
+    'Bienvenida, {name}': 'Welcome, {name}',
     'Hola, {name}': 'Hi, {name}',
     'a las {time} h': 'at {time}',
     'Ene': 'Jan', 'Feb': 'Feb', 'Mar': 'Mar', 'Abr': 'Apr', 'May': 'May', 'Jun': 'Jun',
@@ -107,6 +108,7 @@ const en = {
 
     // ── Home ──
     'Bienvenido': 'Welcome',
+    'Bienvenida': 'Welcome',
     'Tu próxima cita': 'Your next appointment',
     'Ver detalles': 'View details',
     'Accesos rápidos': 'Quick access',

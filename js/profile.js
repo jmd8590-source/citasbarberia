@@ -19,6 +19,7 @@ export const Profile = (() => {
         const appointments = Storage.Appointments.getByUser(user.id);
         const completed = appointments.filter(a => a.status === 'completed').length;
         const gallery = Storage.Gallery.getByUser(user.id);
+        const displayName = App.getDisplayName(user);
 
         return `
         <div class="animate-fade-in-up">
@@ -32,8 +33,8 @@ export const Profile = (() => {
                 <div class="profile-avatar-wrapper">
                     <div class="avatar avatar-2xl">
                         ${user.avatar
-                            ? `<img src="${user.avatar}" alt="${Security.escapeHTML(user.name)}">`
-                            : _getInitials(user.name)
+                            ? `<img src="${Security.escapeHTML(user.avatar)}" alt="${Security.escapeHTML(displayName)}">`
+                            : _getInitials(displayName)
                         }
                     </div>
                     <label class="profile-avatar-edit" for="avatarUpload">
@@ -42,7 +43,7 @@ export const Profile = (() => {
                     <input type="file" id="avatarUpload" accept="image/*" style="display:none" onchange="Profile.uploadAvatar(event)">
                 </div>
                 <div class="profile-info">
-                    <h2>${Security.escapeHTML(user.name)}</h2>
+                    <h2>${Security.escapeHTML(displayName)}</h2>
                     <p>${Security.escapeHTML(user.email)}</p>
                     ${user.phone ? `<p>${Security.escapeHTML(user.phone)}</p>` : ''}
                 </div>
@@ -74,13 +75,14 @@ export const Profile = (() => {
 
     // ── Info Tab ──
     function _renderInfoTab(user) {
+        const displayName = App.getDisplayName(user);
         return `
         <div class="card animate-fade-in" style="max-width: 600px;">
             <form onsubmit="Profile.saveProfile(event)">
                 <div class="form-group">
                     <label class="form-label" for="profileName">${t('Nombre completo')}</label>
                     <div class="form-input-icon">
-                        <input type="text" id="profileName" class="form-input" value="${Security.escapeHTML(user.name)}" required>
+                        <input type="text" id="profileName" class="form-input" value="${Security.escapeHTML(displayName)}" required>
                         <i data-lucide="user"></i>
                     </div>
                 </div>
