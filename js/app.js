@@ -148,6 +148,9 @@ export const App = (() => {
             app.innerHTML = _renderAppShell();
         }
 
+        // Reset scroll to top on view render
+        window.scrollTo(0, 0);
+
         // Initialize Lucide icons
         renderIcons();
     }

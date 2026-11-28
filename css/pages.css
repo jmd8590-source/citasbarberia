@@ -5,7 +5,9 @@
 /* ── Auth Pages (Login / Register) ── */
 .auth-container {
     min-height: 100vh;
+    min-height: 100dvh;
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
     padding: var(--space-xl);
@@ -164,7 +166,8 @@
     letter-spacing: 0.5px;
 }
 
-.home-next-appointment-header i {
+.home-next-appointment-header i,
+.home-next-appointment-header svg {
     color: var(--accent);
 }
 
@@ -255,7 +258,8 @@
     flex-shrink: 0;
 }
 
-.quick-action-icon i {
+.quick-action-icon i,
+.quick-action-icon svg {
     width: 22px;
     height: 22px;
 }
@@ -365,7 +369,8 @@
     flex-shrink: 0;
 }
 
-.service-icon i {
+.service-icon i,
+.service-icon svg {
     width: 28px;
     height: 28px;
 }
@@ -401,7 +406,8 @@
     color: var(--text-muted);
 }
 
-.service-meta i {
+.service-meta i,
+.service-meta svg {
     width: 14px;
     height: 14px;
 }
@@ -541,7 +547,8 @@
     gap: var(--space-sm);
 }
 
-.time-slots-title i {
+.time-slots-title i,
+.time-slots-title svg {
     color: var(--accent);
 }
 
@@ -630,7 +637,8 @@
     margin: 0 auto var(--space-lg);
 }
 
-.booking-success-icon i {
+.booking-success-icon i,
+.booking-success-icon svg {
     width: 40px;
     height: 40px;
     color: var(--success);
@@ -673,7 +681,8 @@
     transform: scale(1.1);
 }
 
-.profile-avatar-edit i {
+.profile-avatar-edit i,
+.profile-avatar-edit svg {
     width: 14px;
     height: 14px;
 }
@@ -777,7 +786,8 @@
     background: var(--accent-glow);
 }
 
-.gallery-add i {
+.gallery-add i,
+.gallery-add svg {
     width: 32px;
     height: 32px;
 }
@@ -922,7 +932,8 @@
     flex-shrink: 0;
 }
 
-.contact-item-icon i {
+.contact-item-icon i,
+.contact-item-icon svg {
     width: 20px;
     height: 20px;
 }
@@ -954,10 +965,11 @@
     text-align: center;
 }
 
-.contact-map-placeholder i {
+.contact-map-placeholder i,
+.contact-map-placeholder svg {
     width: 48px;
     height: 48px;
-    margin-bottom: var(--space-md);
+    margin: 0 auto var(--space-md);
     color: var(--accent);
 }
 
@@ -1478,7 +1490,7 @@
 @media (max-width: 768px) {
     .auth-container {
         padding: 4.5rem var(--space-md) var(--space-xl);
-        align-items: flex-start;
+        justify-content: flex-start;
     }
 
     .auth-top-controls {
@@ -1723,7 +1735,7 @@
     }
 }
 
-@media (max-width: 400px) {
+@media (max-width: 340px) {
     .dashboard-stats {
         grid-template-columns: 1fr;
     }

@@ -556,11 +556,13 @@ textarea:focus-visible,
     color: var(--accent);
 }
 
-.sidebar-nav-item.active i {
+.sidebar-nav-item.active i,
+.sidebar-nav-item.active svg {
     color: var(--accent);
 }
 
-.sidebar-nav-item i {
+.sidebar-nav-item i,
+.sidebar-nav-item svg {
     width: 20px;
     height: 20px;
     flex-shrink: 0;
@@ -704,7 +706,8 @@ textarea:focus-visible,
     border-radius: 1px;
 }
 
-.bottom-nav-item i {
+.bottom-nav-item i,
+.bottom-nav-item svg {
     width: 22px;
     height: 22px;
 }
@@ -905,12 +908,28 @@ textarea:focus-visible,
     }
 
     .app-topbar {
-        padding: 0 var(--space-md);
+        padding: 0 var(--space-sm);
+    }
+
+    .topbar-left {
+        gap: var(--space-xs);
+    }
+
+    .topbar-title {
+        font-size: var(--fs-sm);
+    }
+
+    .topbar-right {
+        gap: 2px;
     }
 
     .topbar-right .btn-icon {
         width: 34px;
         height: 34px;
+    }
+
+    .topbar-right .lang-toggle-btn {
+        padding: 0.3rem 0.45rem;
     }
 
     .app-content {
@@ -964,11 +983,12 @@ textarea:focus-visible,
     padding: var(--space-3xl) var(--space-xl);
 }
 
-.empty-state i {
-    width: 64px;
-    height: 64px;
+.empty-state i,
+.empty-state svg {
+    width: 56px;
+    height: 56px;
     color: var(--text-muted);
-    margin-bottom: var(--space-lg);
+    margin: 0 auto var(--space-lg);
 }
 
 .empty-state h3 {
