@@ -39,14 +39,21 @@ module.exports = async ({ req, res, log, error }) => {
     }
 
     try {
-        // Defense in depth: re-verify the caller is actually an owner, even
-        // though the function's execute permission already restricts this.
-        const ownerMemberships = await teams.listMemberships({
+        // Defense in depth: verify the caller is an admin (or owner).
+        const callerAdminMemberships = await teams.listMemberships({
+            teamId: ADMINS_TEAM,
+            queries: [sdk.Query.equal('userId', callerId)]
+        });
+        const callerOwnerMemberships = await teams.listMemberships({
             teamId: OWNERS_TEAM,
             queries: [sdk.Query.equal('userId', callerId)]
         });
-        if (ownerMemberships.memberships.length === 0) {
+        if (callerAdminMemberships.memberships.length === 0 && callerOwnerMemberships.memberships.length === 0) {
             return res.json({ error: 'forbidden' }, 403);
+        }
+
+        if (action === 'demote' && userId === callerId) {
+            return res.json({ error: 'cannot_demote_self' }, 400);
         }
 
         const target = await tablesDB.getRow({ databaseId: DB_ID, tableId: PROFILES, rowId: userId });

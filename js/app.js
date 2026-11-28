@@ -24,8 +24,6 @@ export const App = (() => {
     // ── Route Definitions ──
     const clientRoutes = ['home', 'booking', 'profile', 'history', 'contact'];
     const adminRoutes = ['dashboard', 'agenda', 'clients', 'admin-services', 'schedule', 'settings', 'team'];
-    // Business-critical routes: full control (owner), not day-to-day staff.
-    const ownerOnlyRoutes = ['admin-services', 'schedule', 'settings', 'team'];
     const publicRoutes = ['login', 'register'];
     // Viewable whether logged in or not, rendered without the app shell (privacy/terms links from the footer and from within the app)
     const standaloneRoutes = ['privacy', 'terms'];
@@ -42,20 +40,15 @@ export const App = (() => {
     }
 
     function _adminNav() {
-        const items = [
+        return [
             { route: 'dashboard', label: t('Dashboard'), icon: 'layout-dashboard' },
             { route: 'agenda', label: t('Agenda'), icon: 'calendar' },
-            { route: 'clients', label: t('Clientes'), icon: 'users' }
+            { route: 'clients', label: t('Clientes'), icon: 'users' },
+            { route: 'admin-services', label: t('Servicios'), icon: 'scissors' },
+            { route: 'schedule', label: t('Horarios'), icon: 'clock' },
+            { route: 'team', label: t('Equipo'), icon: 'shield' },
+            { route: 'settings', label: t('Ajustes'), icon: 'settings' }
         ];
-        if (Storage.Session.isOwner()) {
-            items.push(
-                { route: 'admin-services', label: t('Servicios'), icon: 'scissors' },
-                { route: 'schedule', label: t('Horarios'), icon: 'clock' },
-                { route: 'team', label: t('Equipo'), icon: 'shield' },
-                { route: 'settings', label: t('Ajustes'), icon: 'settings' }
-            );
-        }
-        return items;
     }
 
     // ── Initialize ──
@@ -106,13 +99,6 @@ export const App = (() => {
         // Role guard
         if (isLoggedIn && !isAdmin && adminRoutes.includes(route)) {
             navigate('home');
-            return;
-        }
-
-        // Owner guard: staff can access the shared admin area, but not
-        // business-critical pages (services, schedule, settings, team).
-        if (isLoggedIn && isAdmin && !Storage.Session.isOwner() && ownerOnlyRoutes.includes(route)) {
-            navigate('dashboard');
             return;
         }
 

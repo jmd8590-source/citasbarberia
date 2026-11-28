@@ -146,7 +146,7 @@ export const Admin = (() => {
                 <button class="btn btn-secondary" onclick="App.navigate('agenda')">
                     <i data-lucide="calendar"></i> ${t('Ver agenda completa')}
                 </button>
-                ${Storage.Session.isOwner() ? `
+                ${Storage.Session.isAdmin() ? `
                 <button class="btn btn-secondary" onclick="App.navigate('admin-services')">
                     <i data-lucide="scissors"></i> ${t('Gestionar servicios')}
                 </button>
@@ -376,9 +376,9 @@ export const Admin = (() => {
         `;
     }
 
-    // ── Team (owner-only: staff management) ──
+    // ── Team (admins: staff management) ──
     function renderTeam() {
-        if (!Storage.Session.isOwner()) return '';
+        if (!Storage.Session.isAdmin()) return '';
 
         const staff = Storage.Team.getStaff();
         const owner = Storage.Session.getCurrentUser();
@@ -547,9 +547,7 @@ export const Admin = (() => {
 
     // ── Settings ──
     function renderSettings() {
-        // The route guard in app.js already keeps non-owners off this page;
-        // this is a defensive fallback in case it's reached another way.
-        if (!Storage.Session.isOwner()) return '';
+        if (!Storage.Session.isAdmin()) return '';
 
         const settings = Storage.Settings.get();
         setTimeout(() => Admin.initQRCode(), 50);
