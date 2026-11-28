@@ -7,9 +7,16 @@
 import { Client, Account, TablesDB, Storage, Teams, Functions, ID, Query } from 'appwrite';
 
 // Route Appwrite API calls through our same-origin proxy (/appwrite -> fra.cloud.appwrite.io/v1)
-// configured in vercel.json and vite.config.js. This avoids iOS Safari "Load failed"
-// CORS/ITP errors on preview URLs, custom domains, and local Wi-Fi testing.
-const ENDPOINT = (typeof window !== 'undefined' && window.location && window.location.protocol.startsWith('http'))
+// on Vercel and local Vite dev/LAN servers (where vercel.json / vite.config.js proxy /appwrite).
+// On any other host (e.g. Cloudflare Pages), talk to Appwrite Cloud directly so /appwrite never 404s.
+const _host = (typeof window !== 'undefined' && window.location) ? window.location.hostname : '';
+const _hasSameOriginProxy =
+    _host.endsWith('.vercel.app') ||
+    _host === 'localhost' ||
+    _host === '127.0.0.1' ||
+    /^192\.168\.|^10\.|^172\.(1[6-9]|2\d|3[01])\./.test(_host);
+
+const ENDPOINT = _hasSameOriginProxy
     ? `${window.location.origin}/appwrite`
     : 'https://fra.cloud.appwrite.io/v1';
 

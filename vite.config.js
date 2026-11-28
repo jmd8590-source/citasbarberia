@@ -39,6 +39,9 @@ export default defineConfig({
       workbox: {
         // App shell (HTML/CSS/JS) precached for instant + offline loads.
         globPatterns: ['**/*.{js,css,html,svg,png}'],
+        cleanupOutdatedCaches: true,
+        skipWaiting: true,
+        clientsClaim: true,
         navigateFallbackDenylist: [/^\/appwrite\//],
         // Online-first: any future Appwrite API/network call tries the network
         // first (fresh data while online) and only falls back to the last
