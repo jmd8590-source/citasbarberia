@@ -241,8 +241,8 @@
 }
 
 .quick-action-card:hover {
-    border-color: var(--accent);
-    background: var(--accent-glow);
+    border-color: var(--gold);
+    background: var(--card-bg-hover);
     transform: translateY(-2px);
 }
 
@@ -330,13 +330,30 @@
 }
 
 .service-card:hover {
-    border-color: var(--border-light);
-    background: var(--bg-card-hover);
+    border-color: var(--card-border-hover);
+    background: var(--card-bg-hover);
 }
 
 .service-card.selected {
-    border-color: var(--accent);
-    background: var(--accent-glow);
+    border-color: var(--gold);
+    background: linear-gradient(150deg, #342912 0%, #1c1509 55%, #110d06 100%);
+    box-shadow: 0 0 0 1px rgba(243, 218, 152, 0.45), 0 18px 36px -10px rgba(138, 100, 18, 0.55), inset 0 1px 0 rgba(255, 240, 200, 0.18);
+}
+
+.service-card.selected .service-name {
+    color: #FFFDF7;
+}
+
+.service-card.selected .service-description {
+    color: #E5D7B3;
+}
+
+.service-card.selected .service-meta span {
+    color: #F3DA98;
+}
+
+.service-card.selected .service-price {
+    color: #F6DC97;
 }
 
 .service-card.selected::after {
