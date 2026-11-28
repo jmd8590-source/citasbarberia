@@ -41,7 +41,7 @@ export const Schedule = (() => {
                         </div>
                         ${dayOrder.map(day => `
                             <div class="schedule-day-row">
-                                <div style="display: flex; align-items: center; gap: var(--space-md);">
+                                <div class="schedule-day-toggle">
                                     <label class="toggle-switch">
                                         <input type="checkbox" ${config.workDays[day] ? 'checked' : ''}
                                             onchange="Schedule.toggleDay('${day}', this.checked)">
@@ -234,7 +234,7 @@ export const Schedule = (() => {
             </div>
             <div class="modal-body">
                 <form id="vacationForm" onsubmit="Schedule.saveVacation(event)">
-                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-md);">
+                    <div class="form-row-2">
                         <div class="form-group">
                             <label class="form-label" for="vacStart">${t('Fecha inicio')}</label>
                             <input type="date" id="vacStart" class="form-input" required

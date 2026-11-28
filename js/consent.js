@@ -70,5 +70,12 @@ function initConsentBanner(renderIcons) {
     if (renderIcons) renderIcons(el);
 }
 
-export const Consent = { getConsent, acceptAll, acceptNecessary, initConsentBanner };
+function refreshBanner(renderIcons) {
+    const existing = document.getElementById('cookieConsentBanner');
+    if (!existing) return;
+    existing.remove();
+    initConsentBanner(renderIcons);
+}
+
+export const Consent = { getConsent, acceptAll, acceptNecessary, initConsentBanner, refreshBanner };
 window.Consent = Consent;

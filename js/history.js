@@ -96,7 +96,7 @@ export const History = (() => {
                 <div class="month">${monthNames[dateObj.getMonth()]}</div>
             </div>
             <div class="history-card-info">
-                <h4>${service ? Security.escapeHTML(service.name) : t('Servicio')}</h4>
+                <h4>${service ? Security.escapeHTML(t(service.name)) : t('Servicio')}</h4>
                 <p>${dayNames[dateObj.getDay()]} ${t('a las {time} h', { time: appt.time })} ${service ? `· ${service.duration} min` : ''}</p>
                 <div style="margin-top: var(--space-xs);">
                     ${statusBadge[appt.status] || ''}

@@ -194,32 +194,32 @@ export const App = (() => {
             <main class="app-main">
                 <!-- Top Bar -->
                 <header class="app-topbar">
-                    <div class="flex items-center gap-md">
-                        <button class="btn btn-ghost btn-icon hide-desktop" id="menuToggle" onclick="App.toggleSidebar()" aria-label="${t('Menú')}">
+                    <div class="topbar-left">
+                        <button class="btn btn-ghost btn-icon sidebar-toggle-btn" id="menuToggle" onclick="App.toggleSidebar()" aria-label="${t('Menú')}">
                             <i data-lucide="menu"></i>
                         </button>
-                        <h2 style="font-size: var(--fs-md); font-weight: 600;">${_getPageTitle()}</h2>
+                        <h2 class="topbar-title">${_getPageTitle()}</h2>
                     </div>
-                    <div class="flex items-center gap-sm">
+                    <div class="topbar-right">
                         ${(Pwa.canInstall() || Pwa.canShowIOSHint()) ? `
-                        <button class="btn btn-ghost btn-icon tooltip-below" onclick="App.installApp()" data-tooltip="${t('Instalar app')}">
+                        <button class="btn btn-ghost btn-icon tooltip-below" onclick="App.installApp()" data-tooltip="${t('Instalar app')}" aria-label="${t('Instalar app')}">
                             <i data-lucide="download-cloud"></i>
                         </button>` : ''}
                         ${!isAdmin ? `
-                        <button class="btn btn-ghost btn-icon tooltip-below" onclick="App.toggleCatalogMode()" data-tooltip="${getCatalogMode() === 'women' ? t('Ver catálogo Caballeros') : t('Ver catálogo Señoras')}">
+                        <button class="btn btn-ghost btn-icon tooltip-below" onclick="App.toggleCatalogMode()" data-tooltip="${getCatalogMode() === 'women' ? t('Ver catálogo Caballeros') : t('Ver catálogo Señoras')}" aria-label="${getCatalogMode() === 'women' ? t('Ver catálogo Caballeros') : t('Ver catálogo Señoras')}">
                             <i data-lucide="${getCatalogMode() === 'women' ? 'venus' : 'mars'}"></i>
                         </button>` : ''}
-                        <button class="btn btn-ghost btn-sm tooltip-below" onclick="App.toggleLang()" data-tooltip="${t('Cambiar idioma')}">
-                            <i data-lucide="globe"></i> ${getLang().toUpperCase()}
+                        <button class="btn btn-ghost btn-sm lang-toggle-btn tooltip-below" onclick="App.toggleLang()" data-tooltip="${t('Cambiar idioma')}" aria-label="${t('Cambiar idioma')}">
+                            <i data-lucide="globe"></i> <span>${getLang().toUpperCase()}</span>
                         </button>
-                        <button class="btn btn-ghost btn-icon tooltip-below" onclick="App.toggleTheme()" data-tooltip="${t('Cambiar tema')}">
+                        <button class="btn btn-ghost btn-icon tooltip-below" onclick="App.toggleTheme()" data-tooltip="${t('Cambiar tema')}" aria-label="${t('Cambiar tema')}">
                             <i data-lucide="${getTheme() === 'dark' ? 'sun' : 'moon'}"></i>
                         </button>
                         <span class="text-secondary hide-mobile" style="font-size: var(--fs-sm);">
                             ${t('Hola, {name}', { name: Security.escapeHTML(user.name.split(' ')[0]) })}
                         </span>
                         <div class="avatar avatar-sm" style="cursor: pointer;" onclick="${isAdmin ? '' : "App.navigate('profile')" }">
-                            ${user.avatar ? `<img src="${user.avatar}" alt="">` : _getInitials(user.name)}
+                            ${user.avatar ? `<img src="${Security.escapeHTML(user.avatar)}" alt="">` : _getInitials(user.name)}
                         </div>
                     </div>
                 </header>
@@ -323,7 +323,7 @@ export const App = (() => {
                         <div class="home-appointment-month">${monthNames[d.getMonth()]}</div>
                     </div>
                     <div class="home-appointment-info">
-                        <h4>${svc ? Security.escapeHTML(svc.name) : t('Servicio')}</h4>
+                        <h4>${svc ? Security.escapeHTML(t(svc.name)) : t('Servicio')}</h4>
                         <p>${dayNames[d.getDay()]} ${t('a las {time} h', { time: nextAppt.time })} ${svc ? `· ${svc.duration} min` : ''}</p>
                     </div>
                     <button class="btn btn-outline btn-sm" onclick="App.navigate('history')">
@@ -340,7 +340,7 @@ export const App = (() => {
             <div class="home-hero animate-fade-in-up">
                 <p class="home-greeting">${t('Bienvenido')}, <strong>${Security.escapeHTML(user.name.split(' ')[0])}</strong></p>
                 <h1>${Security.escapeHTML(settings.shopName || 'BarberClub')}</h1>
-                <p>${Security.escapeHTML(settings.description) || t('Tu barbería de confianza')}</p>
+                <p>${settings.description ? Security.escapeHTML(t(settings.description)) : t('Tu barbería de confianza')}</p>
                 <button class="btn btn-primary btn-xl" onclick="App.navigate('booking')">
                     <i data-lucide="scissors"></i>
                     ${t('Reservar cita ahora')}
@@ -644,6 +644,7 @@ export const App = (() => {
     function toggleLang() {
         const next = getLang() === 'es' ? 'en' : 'es';
         setLang(next);
+        Consent.refreshBanner(renderIcons);
         _render();
     }
 

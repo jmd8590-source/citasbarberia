@@ -9,6 +9,24 @@ const STORAGE_KEY = 'bb_lang';
 // English translations, keyed by the original Spanish string.
 const en = {
     // ── Common / nav ──
+    'BarberClub — Reserva tu cita': 'BarberClub — Book your appointment',
+    'tu@email.com': 'you@email.com',
+    'Tu barbería de confianza. Estilo, precisión y actitud.': 'Your trusted barbershop. Style, precision and attitude.',
+    // Seeded/default service names & descriptions (user-created services pass through untouched)
+    'Corte de cabello': 'Haircut',
+    'Corte personalizado adaptado a tu estilo. Incluye lavado y peinado.': 'Custom haircut tailored to your style. Includes wash and styling.',
+    'Arreglo de barba': 'Beard trim',
+    'Perfilado y arreglo de barba con navaja. Incluye toalla caliente.': 'Razor beard shaping and grooming. Includes hot towel treatment.',
+    'Corte + Barba': 'Haircut + Beard',
+    'Combo completo: corte de cabello y arreglo de barba. El pack más popular.': 'Complete combo: haircut and beard grooming. Our most popular pack.',
+    'Corte señora': "Women's haircut",
+    'Corte y peinado': 'Cut & blow-dry',
+    'Tinte': 'Hair color',
+    'Tinte / Color': 'Hair color',
+    'Mechas': 'Highlights',
+    'Peinado': 'Styling',
+    'Lavado y peinado': 'Wash & styling',
+    'Tratamiento capilar': 'Hair treatment',
     'Inicio': 'Home',
     'Reservar': 'Book',
     'Mi perfil': 'My profile',
@@ -444,8 +462,12 @@ function getLang() {
 }
 
 function setLang(lang) {
-    localStorage.setItem(STORAGE_KEY, lang === 'en' ? 'en' : 'es');
-    document.documentElement.setAttribute('lang', lang === 'en' ? 'en' : 'es');
+    const normalized = lang === 'en' ? 'en' : 'es';
+    localStorage.setItem(STORAGE_KEY, normalized);
+    document.documentElement.setAttribute('lang', normalized);
+    document.title = normalized === 'en'
+        ? en['BarberClub — Reserva tu cita']
+        : 'BarberClub — Reserva tu cita';
 }
 
 function t(key, vars) {

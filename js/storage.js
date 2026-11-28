@@ -497,7 +497,13 @@ export const Storage = (() => {
         const occupiedSlots = Appointments.getOccupiedSlots(dateStr);
         const available = [];
 
+        // Skip already-passed slots when booking for today
+        const now = new Date();
+        const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+        const nowMin = dateStr === todayStr ? (now.getHours() * 60 + now.getMinutes()) : -1;
+
         for (let min = startMin; min + serviceDuration <= endMin; min += slotDuration) {
+            if (min <= nowMin) continue;
             const timeStr = _minutesToTime(min);
             let allFree = true;
             for (let s = 0; s < slotsNeeded; s++) {

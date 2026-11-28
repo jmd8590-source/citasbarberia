@@ -80,8 +80,8 @@ export const ServicesAdmin = (() => {
                 <i data-lucide="${Security.escapeHTML(service.icon || 'scissors')}"></i>
             </div>
             <div class="service-admin-info">
-                <h4>${Security.escapeHTML(service.name)} ${!service.active ? `<span class="badge badge-neutral">${t('Inactivo')}</span>` : ''}</h4>
-                <p>${Security.escapeHTML(service.description) || t('Sin descripción')}</p>
+                <h4>${Security.escapeHTML(t(service.name))} ${!service.active ? `<span class="badge badge-neutral">${t('Inactivo')}</span>` : ''}</h4>
+                <p>${service.description ? Security.escapeHTML(t(service.description)) : t('Sin descripción')}</p>
                 <div class="service-admin-meta">
                     <span class="badge badge-accent">
                         <i data-lucide="clock" style="width:12px;height:12px"></i>
@@ -151,7 +151,7 @@ export const ServicesAdmin = (() => {
                         <label class="form-label" for="svcDescription">${t('Descripción')}</label>
                         <textarea id="svcDescription" class="form-textarea" rows="2" placeholder="${t('Descripción breve del servicio')}">${isEdit ? Security.escapeHTML(service.description || '') : ''}</textarea>
                     </div>
-                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-md);">
+                    <div class="form-row-2">
                         <div class="form-group">
                             <label class="form-label" for="svcDuration">${t('Duración (min)')}</label>
                             <input type="number" id="svcDuration" class="form-input" value="${isEdit ? service.duration : '30'}" required min="5" max="240" step="5">

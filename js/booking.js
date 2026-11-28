@@ -97,8 +97,8 @@ export const Booking = (() => {
                             <i data-lucide="${Security.escapeHTML(service.icon || 'scissors')}"></i>
                         </div>
                         <div class="service-info">
-                            <div class="service-name">${Security.escapeHTML(service.name)}</div>
-                            <div class="service-description">${Security.escapeHTML(service.description)}</div>
+                            <div class="service-name">${Security.escapeHTML(t(service.name))}</div>
+                            <div class="service-description">${Security.escapeHTML(t(service.description || ''))}</div>
                             <div class="service-meta">
                                 <span><i data-lucide="clock"></i> ${service.duration} min</span>
                             </div>
@@ -107,7 +107,7 @@ export const Booking = (() => {
                     </div>
                 `).join('')}
             </div>
-            <div style="display: flex; justify-content: flex-end; margin-top: var(--space-xl);">
+            <div class="booking-actions booking-actions-end">
                 <button class="btn btn-primary btn-lg" id="btnStep1Next"
                     onclick="Booking.goToStep(2)" ${!state.selectedService ? 'disabled style="opacity:0.5; pointer-events:none;"' : ''}>
                     ${t('Continuar')}
@@ -124,7 +124,7 @@ export const Booking = (() => {
         return `
         <div class="booking-step">
             <h3 style="margin-bottom: var(--space-lg);">${t('Elige fecha y hora')}</h3>
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-lg);">
+            <div class="booking-datetime-grid">
                 <div>
                     ${_renderCalendar()}
                 </div>
@@ -132,7 +132,7 @@ export const Booking = (() => {
                     ${_renderTimeSlots()}
                 </div>
             </div>
-            <div style="display: flex; justify-content: space-between; margin-top: var(--space-xl);">
+            <div class="booking-actions">
                 <button class="btn btn-secondary btn-lg" onclick="Booking.goToStep(1)">
                     <i data-lucide="arrow-left"></i>
                     ${t('Atrás')}
@@ -317,7 +317,7 @@ export const Booking = (() => {
             <div class="booking-summary">
                 <div class="booking-summary-row">
                     <span class="booking-summary-label">${t('Servicio')}</span>
-                    <span class="booking-summary-value">${Security.escapeHTML(service.name)}</span>
+                    <span class="booking-summary-value">${Security.escapeHTML(t(service.name))}</span>
                 </div>
                 <div class="booking-summary-row">
                     <span class="booking-summary-label">${t('Duración')}</span>
@@ -336,7 +336,7 @@ export const Booking = (() => {
                     <span class="booking-summary-value" style="font-size: var(--fs-xl); color: var(--accent);">${service.price}€</span>
                 </div>
             </div>
-            <div style="display: flex; justify-content: space-between; margin-top: var(--space-xl);">
+            <div class="booking-actions">
                 <button class="btn btn-secondary btn-lg" onclick="Booking.goToStep(2)">
                     <i data-lucide="arrow-left"></i>
                     ${t('Atrás')}
@@ -361,7 +361,7 @@ export const Booking = (() => {
             <p style="color: var(--text-secondary); margin-bottom: var(--space-xl);">
                 ${t('Tu cita ha sido reservada correctamente. Te esperamos.')}
             </p>
-            <div style="display: flex; gap: var(--space-md); justify-content: center;">
+            <div class="booking-success-actions">
                 <button class="btn btn-secondary btn-lg" onclick="App.navigate('history')">
                     <i data-lucide="list"></i>
                     ${t('Ver mis citas')}

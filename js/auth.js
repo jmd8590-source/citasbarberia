@@ -16,12 +16,14 @@ export const Auth = (() => {
     function renderLogin() {
         return `
         <div class="auth-container">
-            <button class="btn btn-ghost btn-icon tooltip-below" onclick="App.toggleTheme()" style="position: absolute; top: var(--space-lg); right: var(--space-lg); z-index: 10;" data-tooltip="${t('Cambiar tema')}">
-                <i data-lucide="${App.getTheme() === 'dark' ? 'sun' : 'moon'}"></i>
-            </button>
-            <button class="btn btn-ghost btn-sm tooltip-below" onclick="App.toggleLang()" style="position: absolute; top: var(--space-lg); right: calc(var(--space-lg) + 48px); z-index: 10;" data-tooltip="${t('Cambiar idioma')}">
-                <i data-lucide="globe"></i> ${App.getLang().toUpperCase()}
-            </button>
+            <div class="auth-top-controls">
+                <button class="btn btn-ghost btn-sm lang-toggle-btn tooltip-below" onclick="App.toggleLang()" data-tooltip="${t('Cambiar idioma')}" aria-label="${t('Cambiar idioma')}">
+                    <i data-lucide="globe"></i> <span>${App.getLang().toUpperCase()}</span>
+                </button>
+                <button class="btn btn-ghost btn-icon tooltip-below" onclick="App.toggleTheme()" data-tooltip="${t('Cambiar tema')}" aria-label="${t('Cambiar tema')}">
+                    <i data-lucide="${App.getTheme() === 'dark' ? 'sun' : 'moon'}"></i>
+                </button>
+            </div>
             <div class="auth-card animate-fade-in-up">
                 <div class="auth-header">
                     <div class="auth-logo">${brandLogoHTML(44)}</div>
@@ -34,7 +36,7 @@ export const Auth = (() => {
                         <div class="form-group">
                             <label class="form-label" for="loginEmail">${t('Email')}</label>
                             <div class="form-input-icon">
-                                <input type="email" id="loginEmail" class="form-input" placeholder="tu@email.com" autocomplete="email" required>
+                                <input type="email" id="loginEmail" class="form-input" placeholder="${t('tu@email.com')}" autocomplete="email" required>
                                 <i data-lucide="mail"></i>
                             </div>
                         </div>
@@ -75,12 +77,14 @@ export const Auth = (() => {
     function renderRegister() {
         return `
         <div class="auth-container">
-            <button class="btn btn-ghost btn-icon tooltip-below" onclick="App.toggleTheme()" style="position: absolute; top: var(--space-lg); right: var(--space-lg); z-index: 10;" data-tooltip="${t('Cambiar tema')}">
-                <i data-lucide="${App.getTheme() === 'dark' ? 'sun' : 'moon'}"></i>
-            </button>
-            <button class="btn btn-ghost btn-sm tooltip-below" onclick="App.toggleLang()" style="position: absolute; top: var(--space-lg); right: calc(var(--space-lg) + 48px); z-index: 10;" data-tooltip="${t('Cambiar idioma')}">
-                <i data-lucide="globe"></i> ${App.getLang().toUpperCase()}
-            </button>
+            <div class="auth-top-controls">
+                <button class="btn btn-ghost btn-sm lang-toggle-btn tooltip-below" onclick="App.toggleLang()" data-tooltip="${t('Cambiar idioma')}" aria-label="${t('Cambiar idioma')}">
+                    <i data-lucide="globe"></i> <span>${App.getLang().toUpperCase()}</span>
+                </button>
+                <button class="btn btn-ghost btn-icon tooltip-below" onclick="App.toggleTheme()" data-tooltip="${t('Cambiar tema')}" aria-label="${t('Cambiar tema')}">
+                    <i data-lucide="${App.getTheme() === 'dark' ? 'sun' : 'moon'}"></i>
+                </button>
+            </div>
             <div class="auth-card animate-fade-in-up">
                 <div class="auth-header">
                     <div class="auth-logo">${brandLogoHTML(44)}</div>
@@ -100,7 +104,7 @@ export const Auth = (() => {
                         <div class="form-group">
                             <label class="form-label" for="registerEmail">${t('Email')}</label>
                             <div class="form-input-icon">
-                                <input type="email" id="registerEmail" class="form-input" placeholder="tu@email.com" autocomplete="email" required>
+                                <input type="email" id="registerEmail" class="form-input" placeholder="${t('tu@email.com')}" autocomplete="email" required>
                                 <i data-lucide="mail"></i>
                             </div>
                         </div>

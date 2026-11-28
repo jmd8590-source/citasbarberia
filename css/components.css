@@ -594,7 +594,7 @@
     display: flex;
     align-items: center;
     gap: var(--space-sm);
-    flex: 1;
+    flex: 0 0 auto;
 }
 
 .progress-step-number {
@@ -967,6 +967,12 @@
 }
 
 /* ── Responsive adjustments ── */
+@media (hover: none) {
+    [data-tooltip]::after {
+        display: none;
+    }
+}
+
 @media (max-width: 768px) {
     .toast-container {
         top: auto;
@@ -980,10 +986,29 @@
         max-width: unset;
     }
 
+    .modal-overlay {
+        padding: var(--space-sm);
+    }
+
     .modal {
         max-width: unset;
-        margin: var(--space-md);
-        max-height: calc(100vh - var(--space-2xl));
+        margin: 0;
+        max-height: calc(100vh - var(--space-xl));
+    }
+
+    .modal-header,
+    .modal-body,
+    .modal-footer {
+        padding: var(--space-md);
+    }
+
+    .modal-footer {
+        flex-wrap: wrap;
+    }
+
+    .progress-bar {
+        gap: var(--space-xs);
+        margin-bottom: var(--space-lg);
     }
 
     .progress-step-label {
@@ -991,14 +1016,15 @@
     }
 
     .progress-step-number {
-        width: 28px;
-        height: 28px;
+        width: 30px;
+        height: 30px;
         font-size: var(--fs-xs);
     }
 
     .tabs {
         overflow-x: auto;
         -webkit-overflow-scrolling: touch;
+        max-width: 100% !important;
     }
 
     .stat-card {
@@ -1007,6 +1033,11 @@
 
     .stat-value {
         font-size: var(--fs-xl);
+    }
+
+    .btn-xl {
+        padding: 0.875rem 1.5rem;
+        font-size: var(--fs-md);
     }
 }
 
@@ -1063,13 +1094,19 @@
     flex-wrap: wrap;
 }
 
-@media (max-width: 640px) {
+@media (max-width: 768px) {
     .cookie-banner {
         left: var(--space-sm);
         right: var(--space-sm);
-        bottom: var(--space-sm);
+        bottom: calc(var(--bottom-nav-height) + var(--space-sm));
+        padding: var(--space-md);
+        gap: var(--space-md);
         flex-direction: column;
         align-items: stretch;
+    }
+
+    .cookie-banner-text {
+        min-width: 0;
     }
 
     .cookie-banner-actions {

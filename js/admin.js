@@ -24,10 +24,11 @@ export const Admin = (() => {
             .sort((a, b) => a.time.localeCompare(b.time));
         const clients = Storage.Users.getClients();
 
-        // Week dates
+        // Week dates (Monday to Sunday — handles Sunday properly)
         const now = new Date();
+        const diffToMon = (now.getDay() + 6) % 7;
         const weekStart = new Date(now);
-        weekStart.setDate(now.getDate() - now.getDay() + 1);
+        weekStart.setDate(now.getDate() - diffToMon);
         const weekEnd = new Date(weekStart);
         weekEnd.setDate(weekStart.getDate() + 6);
         const weekStartStr = weekStart.toISOString().split('T')[0];
@@ -161,7 +162,7 @@ export const Admin = (() => {
     function renderAgenda() {
         return `
         <div class="animate-fade-in-up">
-            <div class="page-header" style="display: flex; justify-content: space-between; align-items: flex-start;">
+            <div class="page-header page-header-row">
                 <div>
                     <h1 class="page-title">${t('Agenda')}</h1>
                     <p class="page-subtitle">${t('Gestiona todas las citas')}</p>
@@ -201,15 +202,15 @@ export const Admin = (() => {
 
         return `
         <div>
-            <div style="display: flex; align-items: center; gap: var(--space-md); margin-bottom: var(--space-lg);">
+            <div class="agenda-date-nav">
                 <button class="btn btn-ghost btn-icon btn-sm" onclick="Admin.changeAgendaDay(-1)">
                     <i data-lucide="chevron-left"></i>
                 </button>
-                <h3 style="min-width: 200px; text-align: center;">${_formatDateFull(agendaDate)}</h3>
+                <h3 class="agenda-date-label">${_formatDateFull(agendaDate)}</h3>
                 <button class="btn btn-ghost btn-icon btn-sm" onclick="Admin.changeAgendaDay(1)">
                     <i data-lucide="chevron-right"></i>
                 </button>
-                <button class="btn btn-ghost btn-sm" onclick="Admin.goToToday()" style="margin-left: var(--space-sm);">
+                <button class="btn btn-ghost btn-sm" onclick="Admin.goToToday()">
                     ${t('Hoy')}
                 </button>
             </div>
@@ -572,7 +573,7 @@ export const Admin = (() => {
                             <label class="form-label" for="setAddress">${t('Dirección')}</label>
                             <input type="text" id="setAddress" class="form-input" value="${Security.escapeHTML(settings.address || '')}">
                         </div>
-                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-md);">
+                        <div class="form-row-2">
                             <div class="form-group">
                                 <label class="form-label" for="setPhone">${t('Teléfono')}</label>
                                 <input type="tel" id="setPhone" class="form-input" value="${Security.escapeHTML(settings.phone || '')}">
@@ -606,11 +607,11 @@ export const Admin = (() => {
                         ${t('Genera el código QR oficial de tu barbería para colocar en el mostrador, espejos de corte o tarjetas de visita.')}
                     </p>
 
-                    <div style="display: flex; gap: var(--space-xl); align-items: center; background: var(--bg-secondary); padding: var(--space-lg); border-radius: var(--radius-lg); border: 1px solid var(--border-color); flex-wrap: wrap;">
-                        <div id="qrCanvasContainer" style="background: #FFFFFF; padding: var(--space-md); border-radius: var(--radius-md); border: 1px solid var(--border-color); display: flex; align-items: center; justify-content: center; min-width: 160px; min-height: 160px; margin: 0 auto;">
+                    <div class="qr-settings-box">
+                        <div id="qrCanvasContainer" class="qr-canvas-wrapper">
                             <!-- QR code rendered here -->
                         </div>
-                        <div style="flex: 1; min-width: 250px;">
+                        <div class="qr-settings-form">
                             <div class="form-group">
                                 <label class="form-label" for="qrAppUrl">${t('Enlace de la app (URL)')}</label>
                                 <div class="form-input-icon">
@@ -619,7 +620,7 @@ export const Admin = (() => {
                                 </div>
                                 <span class="form-hint">${t('URL a la que se dirigirá al cliente al escanear')}</span>
                             </div>
-                            <div style="display: flex; gap: var(--space-md); flex-wrap: wrap;">
+                            <div style="display: flex; gap: var(--space-sm); flex-wrap: wrap;">
                                 <button class="btn btn-primary btn-sm" onclick="Admin.downloadQRCode()">
                                     <i data-lucide="download"></i> ${t('Descargar QR (PNG)')}
                                 </button>
