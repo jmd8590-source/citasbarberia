@@ -19,6 +19,9 @@ import {
 import { Security } from './security.js';
 
 export const Storage = (() => {
+    const DEMO_SESSION_KEY = 'bb_demo_role';
+    const DEMO_SYSTEM_IDS = new Set(['admin001', 'client001', 'client002', 'client003']);
+    let isDemoMode = false;
     let cache = _emptyCache();
 
     function _emptyCache() {
@@ -34,6 +37,78 @@ export const Storage = (() => {
             scheduleConfig: null,
             settings: null
         };
+    }
+
+    function _buildDemoCache(role) {
+        const today = new Date();
+        const fmt = (offsetDays) => {
+            const d = new Date(today);
+            d.setDate(today.getDate() + offsetDays);
+            while (offsetDays > 0 && d.getDay() === 0) d.setDate(d.getDate() + 1);
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        };
+
+        const adminUser = {
+            id: 'demo_admin', name: 'Carlos Martínez', email: 'admin@barberia.com',
+            phone: '+34 600 000 001', role: 'admin', avatarFileId: '', avatar: ''
+        };
+        const demoClients = [
+            { id: 'demo_client1', name: 'Alejandro García', email: 'alex@email.com', phone: '+34 611 111 111', role: 'client', avatarFileId: '', avatar: '' },
+            { id: 'demo_client2', name: 'Daniel López', email: 'daniel@email.com', phone: '+34 622 222 222', role: 'client', avatarFileId: '', avatar: '' },
+            { id: 'demo_client3', name: 'Miguel Fernández', email: 'miguel@email.com', phone: '+34 633 333 333', role: 'client', avatarFileId: '', avatar: '' }
+        ];
+        const demoServices = [
+            { id: 'demo_srv1', category: 'men', name: 'Corte de cabello', description: 'Corte personalizado adaptado a tu estilo. Incluye lavado y peinado.', duration: 30, price: 12, icon: 'scissors', active: true },
+            { id: 'demo_srv2', category: 'men', name: 'Arreglo de barba', description: 'Perfilado y arreglo de barba con navaja. Incluye toalla caliente.', duration: 20, price: 8, icon: 'pen-tool', active: true },
+            { id: 'demo_srv3', category: 'men', name: 'Corte + Barba', description: 'Combo completo: corte de cabello y arreglo de barba. El pack más popular.', duration: 45, price: 18, icon: 'star', active: true },
+            { id: 'demo_srv4', category: 'women', name: 'Corte de cabello', description: 'Corte personalizado adaptado a tu estilo. Incluye lavado y peinado.', duration: 45, price: 22, icon: 'scissors', active: true },
+            { id: 'demo_srv5', category: 'women', name: 'Coloración', description: 'Tinte completo o retoque de raíz con productos profesionales.', duration: 60, price: 35, icon: 'sparkles', active: true },
+            { id: 'demo_srv6', category: 'women', name: 'Peinado y recogido', description: 'Peinado o recogido para eventos y ocasiones especiales.', duration: 40, price: 25, icon: 'crown', active: true }
+        ];
+        const allAppts = [
+            { id: 'demo_appt1', userId: 'demo_client1', serviceId: 'demo_srv1', date: fmt(-14), time: '10:00', status: 'completed', notes: '' },
+            { id: 'demo_appt2', userId: 'demo_client2', serviceId: 'demo_srv3', date: fmt(-7), time: '11:30', status: 'completed', notes: '' },
+            { id: 'demo_appt3', userId: 'demo_client1', serviceId: 'demo_srv2', date: fmt(-2), time: '16:00', status: 'completed', notes: '' },
+            { id: 'demo_appt4', userId: 'demo_client1', serviceId: 'demo_srv3', date: fmt(2), time: '10:30', status: 'pending', notes: '' },
+            { id: 'demo_appt5', userId: 'demo_client3', serviceId: 'demo_srv1', date: fmt(4), time: '15:00', status: 'pending', notes: '' },
+            { id: 'demo_appt6', userId: 'demo_client2', serviceId: 'demo_srv2', date: fmt(2), time: '12:00', status: 'pending', notes: '' }
+        ];
+        const demoSlots = allAppts
+            .filter(a => a.status !== 'cancelled')
+            .map(a => {
+                const svc = demoServices.find(s => s.id === a.serviceId);
+                return { id: 'slot_' + a.id, date: a.date, time: a.time, appointmentId: a.id, duration: svc ? svc.duration : 30 };
+            });
+
+        const isAdm = role === 'admin';
+        const currentUser = isAdm ? adminUser : demoClients[0];
+        return {
+            currentUser,
+            isAdmin: isAdm,
+            isOwner: isAdm,
+            clients: isAdm ? demoClients : [],
+            appointments: isAdm ? allAppts : allAppts.filter(a => a.userId === currentUser.id),
+            slots: demoSlots,
+            services: demoServices,
+            gallery: [],
+            scheduleConfig: _defaultSchedule(),
+            settings: {
+                shopName: 'BarberClub',
+                address: 'Calle Principal 42, Madrid',
+                phone: '+34 612 345 678',
+                email: 'info@barberclub.es',
+                instagram: '@barberclub_madrid',
+                description: 'Tu barbería de confianza. Estilo, precisión y actitud.'
+            }
+        };
+    }
+
+    function enterDemoMode(role) {
+        const normalizedRole = role === 'admin' ? 'admin' : 'client';
+        isDemoMode = true;
+        try { sessionStorage.setItem(DEMO_SESSION_KEY, normalizedRole); } catch { /* ignore */ }
+        cache = _buildDemoCache(normalizedRole);
+        return cache.currentUser;
     }
 
     // ── Row <-> app-shape helpers ──
@@ -106,6 +181,16 @@ export const Storage = (() => {
 
     // ── Session bootstrap ──
     async function restoreSession() {
+        // Restore active demo sandbox across page reloads
+        try {
+            const demoRole = sessionStorage.getItem(DEMO_SESSION_KEY);
+            if (demoRole === 'admin' || demoRole === 'client') {
+                enterDemoMode(demoRole);
+                return true;
+            }
+        } catch { /* ignore */ }
+
+        isDemoMode = false;
         let authUser;
         try {
             authUser = await account.get();
@@ -186,7 +271,7 @@ export const Storage = (() => {
             ]);
             cache.appointments = apptsRes.rows.map(_normalizeRow);
             cache.clients = profilesRes.rows
-                .filter(r => r.$id !== user.id)
+                .filter(r => r.$id !== user.id && !DEMO_SYSTEM_IDS.has(r.$id))
                 .map(r => {
                     const p = _normalizeRow(r);
                     return { ...p, avatar: _avatarUrl(p.avatarFileId) };
@@ -252,12 +337,13 @@ export const Storage = (() => {
             if (data.name) updates.name = Security.sanitizeString(data.name, 100);
             if (data.phone !== undefined) updates.phone = Security.sanitizeString(data.phone, 20);
 
-            await tablesDB.updateRow({ databaseId: DB_ID, tableId: TABLE.PROFILES, rowId: id, data: updates });
-
-            if (data.password && data.password.length >= 6) {
-                await account.updatePassword({ password: data.password, oldPassword: data.currentPassword });
+            if (!isDemoMode) {
+                await tablesDB.updateRow({ databaseId: DB_ID, tableId: TABLE.PROFILES, rowId: id, data: updates });
+                if (data.password && data.password.length >= 6) {
+                    await account.updatePassword({ password: data.password, oldPassword: data.currentPassword });
+                }
+                if (updates.name) await account.updateName({ name: updates.name }).catch(() => {});
             }
-            if (updates.name) await account.updateName({ name: updates.name }).catch(() => {});
 
             if (cache.currentUser && cache.currentUser.id === id) {
                 cache.currentUser = { ...cache.currentUser, ...updates };
@@ -270,6 +356,12 @@ export const Storage = (() => {
         updateAvatar: async (file) => {
             const user = cache.currentUser;
             if (!user) throw new Error('not logged in');
+
+            if (isDemoMode) {
+                const url = URL.createObjectURL(file);
+                cache.currentUser = { ...cache.currentUser, avatar: url };
+                return cache.currentUser;
+            }
 
             const fileId = ID.unique();
             await storage.createFile({
@@ -285,6 +377,12 @@ export const Storage = (() => {
             return cache.currentUser;
         },
         remove: async (id) => {
+            if (isDemoMode) {
+                cache.appointments = cache.appointments.filter(a => a.userId !== id);
+                cache.gallery = [];
+                cache.clients = cache.clients.filter(c => c.id !== id);
+                return true;
+            }
             // Cascade: this user's appointments, slots and gallery, then their profile row.
             const appts = Appointments.getByUser(id);
             for (const a of appts) await Appointments.remove(a.id);
@@ -303,6 +401,19 @@ export const Storage = (() => {
         // level (not per-row): a booking client isn't a member of the admins team, so
         // Appwrite rejects any attempt to assign that role on a row it creates.
         create: async (appt) => {
+            const service = Services.getById(appt.serviceId);
+            if (isDemoMode) {
+                const newAppt = {
+                    id: 'demo_' + Security.generateSecureId(),
+                    userId: appt.userId, serviceId: appt.serviceId,
+                    date: appt.date, time: appt.time,
+                    status: appt.status || 'pending', notes: appt.notes || '',
+                    createdAt: new Date().toISOString()
+                };
+                cache.appointments.push(newAppt);
+                cache.slots.push({ id: 'slot_' + newAppt.id, date: appt.date, time: appt.time, appointmentId: newAppt.id, duration: service ? service.duration : 30 });
+                return newAppt;
+            }
             const row = await tablesDB.createRow({
                 databaseId: DB_ID, tableId: TABLE.APPOINTMENTS, rowId: ID.unique(),
                 data: {
@@ -317,7 +428,6 @@ export const Storage = (() => {
             // Privacy-preserving availability index: date/time/duration only — no name,
             // service or status — so any client can block the right number of consecutive
             // slots without being able to read who booked them or what for.
-            const service = Services.getById(appt.serviceId);
             const slotRow = await tablesDB.createRow({
                 databaseId: DB_ID, tableId: TABLE.SLOTS, rowId: ID.unique(),
                 data: { date: appt.date, time: appt.time, appointmentId: normalized.id, duration: service ? service.duration : 30 },
@@ -329,6 +439,12 @@ export const Storage = (() => {
             return normalized;
         },
         update: async (id, data) => {
+            if (isDemoMode) {
+                const idx = cache.appointments.findIndex(a => a.id === id);
+                if (idx === -1) return null;
+                cache.appointments[idx] = { ...cache.appointments[idx], ...data };
+                return cache.appointments[idx];
+            }
             const row = await tablesDB.updateRow({ databaseId: DB_ID, tableId: TABLE.APPOINTMENTS, rowId: id, data });
             const normalized = _normalizeRow(row);
             const idx = cache.appointments.findIndex(a => a.id === id);
@@ -336,6 +452,11 @@ export const Storage = (() => {
             return normalized;
         },
         remove: async (id) => {
+            if (isDemoMode) {
+                cache.slots = cache.slots.filter(s => s.appointmentId !== id);
+                cache.appointments = cache.appointments.filter(a => a.id !== id);
+                return true;
+            }
             const slot = cache.slots.find(s => s.appointmentId === id);
             if (slot) {
                 await tablesDB.deleteRow({ databaseId: DB_ID, tableId: TABLE.SLOTS, rowId: slot.id }).catch(() => {});
@@ -359,7 +480,9 @@ export const Storage = (() => {
             // Cancelling keeps the appointment (history) but frees the slot for others.
             const slot = cache.slots.find(s => s.appointmentId === id);
             if (slot) {
-                await tablesDB.deleteRow({ databaseId: DB_ID, tableId: TABLE.SLOTS, rowId: slot.id }).catch(() => {});
+                if (!isDemoMode) {
+                    await tablesDB.deleteRow({ databaseId: DB_ID, tableId: TABLE.SLOTS, rowId: slot.id }).catch(() => {});
+                }
                 cache.slots = cache.slots.filter(s => s.id !== slot.id);
             }
             return Appointments.update(id, { status: 'cancelled' });
@@ -391,20 +514,32 @@ export const Storage = (() => {
         getActive: (category) => cache.services.filter(s => s.active !== false && (!category || s.category === category)),
         getById: (id) => cache.services.find(s => s.id === id) || null,
         create: async (service) => {
+            const payload = {
+                category: service.category === 'women' ? 'women' : 'men',
+                name: service.name, description: service.description || '',
+                duration: service.duration, price: service.price,
+                icon: service.icon || '', active: true
+            };
+            if (isDemoMode) {
+                const item = { id: 'demo_srv_' + Security.generateSecureId(), ...payload };
+                cache.services.push(item);
+                return item;
+            }
             const row = await tablesDB.createRow({
                 databaseId: DB_ID, tableId: TABLE.SERVICES, rowId: ID.unique(),
-                data: {
-                    category: service.category === 'women' ? 'women' : 'men',
-                    name: service.name, description: service.description || '',
-                    duration: service.duration, price: service.price,
-                    icon: service.icon || '', active: true
-                }
+                data: payload
             });
             const normalized = _normalizeRow(row);
             cache.services.push(normalized);
             return normalized;
         },
         update: async (id, data) => {
+            if (isDemoMode) {
+                const idx = cache.services.findIndex(s => s.id === id);
+                if (idx === -1) return null;
+                cache.services[idx] = { ...cache.services[idx], ...data };
+                return cache.services[idx];
+            }
             const row = await tablesDB.updateRow({ databaseId: DB_ID, tableId: TABLE.SERVICES, rowId: id, data });
             const normalized = _normalizeRow(row);
             const idx = cache.services.findIndex(s => s.id === id);
@@ -412,7 +547,9 @@ export const Storage = (() => {
             return normalized;
         },
         remove: async (id) => {
-            await tablesDB.deleteRow({ databaseId: DB_ID, tableId: TABLE.SERVICES, rowId: id });
+            if (!isDemoMode) {
+                await tablesDB.deleteRow({ databaseId: DB_ID, tableId: TABLE.SERVICES, rowId: id });
+            }
             cache.services = cache.services.filter(s => s.id !== id);
             return true;
         },
@@ -436,7 +573,9 @@ export const Storage = (() => {
             workDays: { ...current.workDays, ...(partial.workDays || {}) },
             hours: { ...current.hours, ...(partial.hours || {}) }
         };
-        await tablesDB.updateRow({ databaseId: DB_ID, tableId: TABLE.SCHEDULE, rowId: 'config', data: _toScheduleRowData(updated) });
+        if (!isDemoMode) {
+            await tablesDB.updateRow({ databaseId: DB_ID, tableId: TABLE.SCHEDULE, rowId: 'config', data: _toScheduleRowData(updated) });
+        }
         cache.scheduleConfig = updated;
         return updated;
     }
@@ -541,6 +680,15 @@ export const Storage = (() => {
         uploadPhoto: async (file, caption) => {
             const user = cache.currentUser;
             if (!user) throw new Error('not logged in');
+            if (isDemoMode) {
+                const item = {
+                    id: 'demo_gal_' + Security.generateSecureId(),
+                    userId: user.id, caption, imageData: URL.createObjectURL(file),
+                    date: new Date().toISOString().split('T')[0]
+                };
+                cache.gallery.push(item);
+                return item;
+            }
             const fileId = ID.unique();
             await storage.createFile({
                 bucketId: BUCKET_ID, fileId, file,
@@ -553,10 +701,12 @@ export const Storage = (() => {
             });
         },
         remove: async (id) => {
-            const item = cache.gallery.find(g => g.id === id);
-            await tablesDB.deleteRow({ databaseId: DB_ID, tableId: TABLE.GALLERY, rowId: id });
-            if (item && item.fileId) {
-                await storage.deleteFile({ bucketId: BUCKET_ID, fileId: item.fileId }).catch(() => {});
+            if (!isDemoMode) {
+                const item = cache.gallery.find(g => g.id === id);
+                await tablesDB.deleteRow({ databaseId: DB_ID, tableId: TABLE.GALLERY, rowId: id });
+                if (item && item.fileId) {
+                    await storage.deleteFile({ bucketId: BUCKET_ID, fileId: item.fileId }).catch(() => {});
+                }
             }
             cache.gallery = cache.gallery.filter(g => g.id !== id);
             return true;
@@ -564,6 +714,7 @@ export const Storage = (() => {
     };
 
     async function fetchGalleryForClient(userId) {
+        if (isDemoMode) return [];
         return _fetchGalleryFor(userId);
     }
 
@@ -572,8 +723,13 @@ export const Storage = (() => {
         isLoggedIn: () => !!cache.currentUser,
         isAdmin: () => cache.isAdmin,
         isOwner: () => cache.isOwner,
+        isDemo: () => isDemoMode,
         getCurrentUser: () => cache.currentUser,
-        clear: () => { cache = _emptyCache(); }
+        clear: () => {
+            isDemoMode = false;
+            try { sessionStorage.removeItem(DEMO_SESSION_KEY); } catch { /* ignore */ }
+            cache = _emptyCache();
+        }
     };
 
     // ── Team (owner-only staff management) ──
@@ -585,13 +741,13 @@ export const Storage = (() => {
     const Team = {
         getStaff: () => cache.clients.filter(c => c.role === 'admin'),
         promote: async (userId) => {
-            const result = await _callManageStaff('promote', userId);
+            const result = isDemoMode ? { ok: true, role: 'admin' } : await _callManageStaff('promote', userId);
             const idx = cache.clients.findIndex(c => c.id === userId);
             if (idx !== -1) cache.clients[idx] = { ...cache.clients[idx], role: 'admin' };
             return result;
         },
         demote: async (userId) => {
-            const result = await _callManageStaff('demote', userId);
+            const result = isDemoMode ? { ok: true, role: 'client' } : await _callManageStaff('demote', userId);
             const idx = cache.clients.findIndex(c => c.id === userId);
             if (idx !== -1) cache.clients[idx] = { ...cache.clients[idx], role: 'client' };
             return result;
@@ -616,7 +772,9 @@ export const Storage = (() => {
     const Settings = {
         get: () => cache.settings || _defaultSettings(),
         update: async (settings) => {
-            await tablesDB.updateRow({ databaseId: DB_ID, tableId: TABLE.SETTINGS, rowId: 'config', data: settings });
+            if (!isDemoMode) {
+                await tablesDB.updateRow({ databaseId: DB_ID, tableId: TABLE.SETTINGS, rowId: 'config', data: settings });
+            }
             cache.settings = { ...Settings.get(), ...settings };
             return cache.settings;
         }
@@ -643,6 +801,7 @@ export const Storage = (() => {
         Session,
         Team,
         Settings,
+        enterDemoMode,
         restoreSession,
         hydrate,
         fetchGalleryForClient,

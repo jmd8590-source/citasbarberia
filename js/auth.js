@@ -204,13 +204,10 @@ export const Auth = (() => {
         }
     }
 
-    // ── Demo Login ──
+    // ── Demo Login (isolated local sandbox — never touches Appwrite) ──
     async function demoLogin(role) {
-        if (role === 'admin') {
-            await _authenticate('admin@barberia.com', 'Admin12345!');
-        } else {
-            await _authenticate('alex@email.com', 'Cliente123!');
-        }
+        const demoUser = Storage.enterDemoMode(role);
+        _afterLogin(demoUser);
     }
 
     // ── Internal: real Appwrite email/password session ──
@@ -221,6 +218,10 @@ export const Auth = (() => {
         if (submitBtn) submitBtn.disabled = true;
 
         try {
+            // Clear any active local demo session before signing in to Appwrite
+            if (Storage.Session.isDemo()) {
+                Storage.Session.clear();
+            }
             try {
                 await account.createEmailPasswordSession({ email, password });
             } catch (sessionErr) {
@@ -264,9 +265,11 @@ export const Auth = (() => {
 
     // ── Logout ──
     async function logout() {
-        try {
-            await account.deleteSession({ sessionId: 'current' });
-        } catch { /* session may already be gone server-side; clear local state regardless */ }
+        if (!Storage.Session.isDemo()) {
+            try {
+                await account.deleteSession({ sessionId: 'current' });
+            } catch { /* session may already be gone server-side; clear local state regardless */ }
+        }
         Storage.Session.clear();
         App.showToast('info', t('Sesión cerrada'), t('Has cerrado sesión correctamente'));
         App.navigate('login');
